@@ -23,6 +23,12 @@ function validate(line: string): void {
   if (/[\t\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(line)) {
     throw new Error("entry line must not contain tabs or control characters");
   }
+  // Invisible Unicode formatting (zero-width space, BOM, bidi marks, soft
+  // hyphen) would be unseen in the entry yet still count toward the gate,
+  // so reject them too — the line must be exactly what the judge sees.
+  if (/[\u00ad\u200b-\u200f\u202a-\u202e\u2060\ufeff]/.test(line)) {
+    throw new Error("entry line must not contain invisible formatting characters");
+  }
   if (line !== line.trim()) {
     throw new Error("entry line must not have leading or trailing whitespace");
   }
